@@ -81,7 +81,9 @@ input::placeholder{color:var(--mu)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
 .pan{background:var(--sf);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92dvh;overflow:auto;animation:up .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(48px);opacity:.5}}@keyframes fd{from{background:transparent}}
-input:focus::placeholder,textarea:focus::placeholder{color:transparent}.pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+input:focus::placeholder,textarea:focus::placeholder{color:transparent}.cat.tap{cursor:pointer}.cat.tap:active{opacity:.6}.chev{color:var(--mu);margin-left:6px;font-weight:400}
+.catx{display:flex;align-items:center;justify-content:space-between;gap:8px}.catx .lk{white-space:nowrap}
+.pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 14px}
 .st1{font-size:18px}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
@@ -386,7 +388,7 @@ function home(){
  <div class="ok">${rem>0?`오늘부터 하루에<b>${W(daily)}씩 OK</b>남은 ${left}일`:`이번 달은 마이너스로 그대로 남아요.<b>다음 달에 새로 시작해요</b>`}</div></section>`
  :`<section class="sec"><span class="t">생활비 남은 돈</span><p class="sub">이번 달 예산을 정하면 남은 생활비와 하루에 쓸 돈을 알려드려요.</p><button class="save s2" data-a="tobud">예산 정하기</button></section>`}
  <section class="sec"><div class="row"><span class="t">어디에 썼나</span>${spent.length>4?`<button class="lk" data-a="allcat">${U.allcat?'접기':'전체 보기'} ›</button>`:''}</div>
- ${shown.length?shown.map(({c,s})=>{const q=c.l?s/c.l:s/mx,rm=c.l-s;return `<div class="cat"><div class="row"><b style="font-weight:600">${E(c.n)}</b><span class="am" style="font-weight:600">${W(s)}</span></div><div class="bar thin"><i class="${c.l?(q>=1?'o':q>=.8?'w':''):'g'}" style="width:${pc(q)}%"></i></div>${c.l?`<p class="sub ${rm<0?'neg':''}" style="margin-top:4px">${rm<0?`한도 ${W(c.l)}에서 ${W(-rm)} 초과`:`한도 ${W(c.l)} 중 ${W(rm)} 남음`}</p>`:''}</div>`}).join(''):'<p class="sub">아직 쓴 돈이 없어요.</p>'}
+ ${shown.length?shown.map(({c,s})=>{const q=c.l?s/c.l:s/mx,rm=c.l-s;return `<div class="cat tap" data-a="catview" data-v="${E(c.n)}" role="button" tabindex="0" aria-label="${E(c.n)} 내역 보기"><div class="row"><b style="font-weight:600">${E(c.n)}<span class="chev">›</span></b><span class="am" style="font-weight:600">${W(s)}</span></div><div class="bar thin"><i class="${c.l?(q>=1?'o':q>=.8?'w':''):'g'}" style="width:${pc(q)}%"></i></div>${c.l?`<p class="sub ${rm<0?'neg':''}" style="margin-top:4px">${rm<0?`한도 ${W(c.l)}에서 ${W(-rm)} 초과`:`한도 ${W(c.l)} 중 ${W(rm)} 남음`}</p>`:''}</div>`}).join(''):'<p class="sub">아직 쓴 돈이 없어요.</p>'}
  ${spx?`<p class="sub" style="margin-top:12px">특별 지출 ${W(spx)} (생활비에서 뺐어요)</p>`:''}</section>
  ${il.length?`<section class="sec"><div class="row"><span class="t">할부</span><span class="sub" style="margin:0">이번 달 ${il.length}건, 월 ${W(ilA)}</span></div>${il.map(({t,k,left,a})=>`<div class="cat"><div class="row"><b style="font-weight:600">${E(t.memo||t.cat)}</b><span class="am">월 ${W(a)}</span></div><p class="sub" style="margin-top:2px">${k}/${t.ins}회차, ${E(t.pay)}${left?`, ${left}달 남았어요 (${mm(CUR+left)}에 끝나요)`:', 이번 달이 마지막이에요'}</p>${left<=2?`<p class="rw pos" style="font-weight:600;margin-top:4px">${mm(CUR+left+1)}부터 월 ${W(part(t,CUR+left))} 여유가 생겨요</p>`:''}</div>`).join('')}<p class="sub" style="margin-top:12px">할부는 매달 나눠서 생활비와 카테고리에 들어가요.</p></section>`:''}
  <section class="sec"><div class="row"><span class="t">숨만 쉬어도 나가는 돈</span>${af.length?`<button class="lk" data-a="fxopen">${U.open?'접기':'펼치기'} ›</button>`:'<button class="lk" data-a="tobud">추가하기 ›</button>'}</div>
@@ -409,7 +411,17 @@ function home(){
  ${mon.map(x=>`<div class="mr"><span>${x.m%12+1}월</span><i>${x.cur?'진행 중':x.res>=0?'아꼈어요':'넘었어요'}</i><b class="${x.res<0?'neg':'pos'}">${x.res>=0?'+':''}${W(x.res)}</b></div>`).join('')}</section>`:''}
  ${mode==='local'?'<p class="note">미리보기에는 샘플 데이터가 들어 있어요. 설정에서 되돌릴 수 있어요.</p>':''}`}
 
+function catList(){const n=U.catf,rows=chg().filter(x=>!x.t.sp&&x.t.cat===n),tot=rows.reduce((s,x)=>s+x.a,0),c=S.cats.find(x=>x.n===n),sp=outs().filter(t=>t.sp&&t.cat===n).length;
+ const cur=rows.filter(x=>x.t.m===CUR),old=rows.filter(x=>x.t.m!==CUR),g={};
+ cur.forEach(x=>(g[x.t.day]=g[x.t.day]||[]).push({...x.t,amt:x.a}));
+ const rm=c&&c.l?c.l-tot:null;
+ return `<header class="top"><b>${E(n)}</b><button class="lk" data-a="catclear">전체 내역 ›</button></header>
+ <section class="sec"><div class="row"><span>${MO+1}월 합계</span><b class="am">${W(tot)}</b></div>${rm!==null?`<p class="sub ${rm<0?'neg':''}" style="margin-top:4px">${rm<0?`한도 ${W(c.l)}에서 ${W(-rm)} 초과`:`한도 ${W(c.l)} 중 ${W(rm)} 남음`}</p>`:''}${sp?`<p class="sub">특별 지출 ${sp}건은 생활비에서 빼서 여기에 보이지 않아요.</p>`:''}</section>
+ ${Object.keys(g).sort((a,b)=>b-a).map(d=>{const o=sum(g[d]);return `<div class="day"><span>${MO+1}월 ${d}일 ${WD[new Date(Y,MO,+d).getDay()]}요일</span><span>${W(-o)}</span></div><section class="sec tight">${g[d].sort(byNew).map(txRow).join('')}</section>`}).join('')}
+ ${old.length?`<div class="day"><span>지난달 이전 할부의 이번 달 몫</span><span>${W(-old.reduce((s,x)=>s+x.a,0))}</span></div><section class="sec tight">${old.map(x=>txRow({...x.t,amt:x.a})).join('')}</section>`:''}
+ ${rows.length?'':`<p class="note">이번 달에는 ${E(n)} 지출이 없어요.</p>`}`}
 function list(){
+ if(U.catf)return catList();
  const all=mine(),f=U.filter,ts=all.filter(t=>f==='전체'||(f==='지출'?t.type==='out':t.type==='in')),g={};
  ts.forEach(t=>(g[t.day]=g[t.day]||[]).push(t));
  return `<header class="top"><b>${MO+1}월 내역</b></header>
@@ -652,7 +664,9 @@ const ACT={
   if(dl){try{await dl.save({filename:bkName(),data:txt});toast('백업 파일을 저장했어요')}catch(e){if(e&&e.code==='declined')return;toast(await bkCopy(txt)?'파일 저장이 안 돼서 내용을 복사했어요':'백업에 실패했어요')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('백업 파일을 저장했어요')}catch(e){toast(await bkCopy(txt)?'파일 저장이 막혀서 내용을 복사했어요':'백업에 실패했어요')}},
  bkcopy:async()=>{toast(await bkCopy(bkData())?'백업 내용을 복사했어요. 메모 앱 등에 붙여 넣어 보관하세요':'복사에 실패했어요')},
- tab:(i,v)=>{U.tab=v;U.sheet=null;U.rc=0;render();scrollTo(0,0)},
+ catview:(i,v)=>{U.catf=v;U.tab='list';U.sheet=null;render();scrollTo(0,0)},
+ catclear:()=>{U.catf='';render();scrollTo(0,0)},
+ tab:(i,v)=>{U.catf='';U.tab=v;U.sheet=null;U.rc=0;render();scrollTo(0,0)},
  whotog:()=>{ME.who=ME.who===WHO[0]?WHO[1]:WHO[0];saveMe();render();toast(`이제 ${ME.who} 이름으로 기록해요`)},
  setuser:(i,v)=>{ME.who=v;saveMe();render()},
  iam:(i,v)=>{ME.who=v;saveMe();U.screen='app';render();scrollTo(0,0)},
