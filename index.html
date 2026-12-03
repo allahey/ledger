@@ -588,9 +588,19 @@ function render(){
 let pend=false;
 function soft(){const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select')){pend=true;return}render()}
 document.addEventListener('focusout',()=>{if(!pend)return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select'))return;pend=false;render()},0)});
-function renderSheet(){const a=document.activeElement,id=a&&a.id;
- $('#sh').innerHTML=U.sheet==='tx'?txSheet():U.sheet==='card'?cardSheet():U.sheet==='asset'?assetSheet():U.sheet==='goal'?goalSheet():'';
+function patchDom(o,n){
+ if(o===document.activeElement)return true;
+ if(!o.contains(document.activeElement)){o.replaceWith(n);return true}
+ const oc=[...o.children],nc=[...n.children];if(oc.length!==nc.length)return false;
+ for(let i=0;i<oc.length;i++)if(!patchDom(oc[i],nc[i]))return false;
+ return true}
+function renderSheet(){const a=document.activeElement,id=a&&a.id,sh=$('#sh'),html=U.sheet==='tx'?txSheet():U.sheet==='card'?cardSheet():U.sheet==='asset'?assetSheet():U.sheet==='goal'?goalSheet():'';
  document.body.style.overflow=U.sheet?'hidden':'';
+ /* 입력 중인 칸은 그대로 두고 나머지만 바꿔요. 한글 입력이 끊기지 않게 하기 위해서예요 */
+ if(U.sheet&&a&&a.matches&&a.matches('#sh input,#sh textarea')){const t=document.createElement('div');t.innerHTML=html;
+  let ok=false;try{ok=patchDom(sh,t)}catch(e){}
+  if(ok)return}
+ sh.innerHTML=html;
  if(id&&U.sheet){const e=document.getElementById(id);if(e&&e!==a){e.focus();try{const n=e.value.length;e.setSelectionRange(n,n)}catch(_){}}}}
 let tt;function toast(m){const e=$('#tt');e.textContent=m;e.className='toast';clearTimeout(tt);tt=setTimeout(()=>e.className='',2200)}
 function openTx(t){const lp=U.last?.pay||S.cards[0]?.n||'';
