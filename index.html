@@ -80,6 +80,7 @@ input::placeholder{color:var(--mu)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
 .pan{background:var(--sf);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92dvh;overflow:auto;animation:up .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(48px);opacity:.5}}@keyframes fd{from{background:transparent}}
+.pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 14px}
 .st1{font-size:18px}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
@@ -589,18 +590,19 @@ let pend=false;
 function soft(){const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select')){pend=true;return}render()}
 document.addEventListener('focusout',()=>{if(!pend)return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select'))return;pend=false;render()},0)});
 function patchDom(o,n){
- if(o===document.activeElement)return true;
- if(!o.contains(document.activeElement)){o.replaceWith(n);return true}
+ if(o===document.activeElement&&/^(INPUT|TEXTAREA)$/.test(o.tagName))return true;
+ const wrap=o.classList.contains('sheet')||o.classList.contains('pan');
+ if(!wrap&&(o===document.activeElement||!o.contains(document.activeElement))){o.replaceWith(n);return true}
  const oc=[...o.children],nc=[...n.children];if(oc.length!==nc.length)return false;
  for(let i=0;i<oc.length;i++)if(!patchDom(oc[i],nc[i]))return false;
  return true}
 function renderSheet(){const a=document.activeElement,id=a&&a.id,sh=$('#sh'),html=U.sheet==='tx'?txSheet():U.sheet==='card'?cardSheet():U.sheet==='asset'?assetSheet():U.sheet==='goal'?goalSheet():'';
  document.body.style.overflow=U.sheet?'hidden':'';
- /* 입력 중인 칸은 그대로 두고 나머지만 바꿔요. 한글 입력이 끊기지 않게 하기 위해서예요 */
- if(U.sheet&&a&&a.matches&&a.matches('#sh input,#sh textarea')){const t=document.createElement('div');t.innerHTML=html;
+ /* 이미 열려 있는 시트는 통째로 다시 그리지 않고 바뀐 부분만 바꿔요. 스크롤 위치와 한글 입력이 유지돼요 */
+ if(U.sheet&&sh.firstElementChild&&sh.dataset.kind===U.sheet){const t=document.createElement('div');t.innerHTML=html;
   let ok=false;try{ok=patchDom(sh,t)}catch(e){}
   if(ok)return}
- sh.innerHTML=html;
+ sh.dataset.kind=U.sheet||'';sh.innerHTML=html;
  if(id&&U.sheet){const e=document.getElementById(id);if(e&&e!==a){e.focus();try{const n=e.value.length;e.setSelectionRange(n,n)}catch(_){}}}}
 let tt;function toast(m){const e=$('#tt');e.textContent=m;e.className='toast';clearTimeout(tt);tt=setTimeout(()=>e.className='',2200)}
 function openTx(t){const lp=U.last?.pay||S.cards[0]?.n||'';
