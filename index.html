@@ -73,6 +73,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radiu
 .nav .in{display:flex;max-width:480px;width:100%;align-items:center}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;color:var(--mu);min-height:54px}
 .nav button.on{color:var(--ac);font-weight:600}
+.nav .fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom,0px));flex:none;width:56px;height:56px;min-height:0;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;line-height:1;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 40%,transparent)}
 .nav .plus{flex:none;width:56px;height:56px;min-height:0;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;line-height:1;margin:-26px 10px 0;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 40%,transparent)}
 input,select{width:100%;font-size:16px;background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;min-height:48px;color:var(--ink)}
 input:focus,select:focus{outline:none;border-color:var(--ac);background:var(--sf)}
@@ -372,7 +373,7 @@ function home(){
  const mon=months(),done=mon.filter(x=>!x.cur),acc=done.reduce((a,x)=>a+x.res,0);
  const cs=S.cards.filter(c=>!c.cash).map(c=>({c,s:cardStat(c)})).filter(x=>x.s.has).sort((a,b)=>a.s.done-b.s.done).slice(0,3);
  const rec=mine().sort(byNew).slice(0,5);
- return `<header class="top"><b>${I.logoS}부부가계부</b><span class="hr"><button class="who" data-a="whotog" aria-label="작성자 바꾸기">작성자<b>${E(ME.who)}</b></button><button class="gear" data-a="tab" data-v="set" aria-label="설정">${I.gear}</button></span></header>
+ return `<header class="top"><b>${I.logoS}부부가계부</b><span class="hr"><button class="who" data-a="whotog" aria-label="작성자 바꾸기">작성자<b>${E(ME.who)}</b></button></span></header>
  ${mode==='local'?'<div class="ban warn">미리보기예요. 지금은 이 기기에만 저장돼요.</div>':U.err?'<div class="ban warn">저장소 연결이 끊겼어요. 페이지를 다시 열어 주세요.</div>':''}
  ${up?`<div class="ban">${I.bill}<span>${up.day===TD?'오늘':`${up.day-TD}일 뒤`} ${E(up.n)} 약 ${M(up.a)} 나가요</span></div>`:''}
  <h2 class="mon">${MO+1}월 생활비</h2>
@@ -582,7 +583,7 @@ function goalSheet(){const g=U.g,mv=m=>m?`${Math.floor(m/12)}-${p2(m%12+1)}`:'',
  ${S.goal?`<button class="del" data-a="delgoal">${U.delc?'한 번 더 누르면 목표가 지워져요':'목표 지우기'}</button>`:''}</div></div>`}
 
 function nav(){const b=(v,ic,l)=>`<button class="${U.tab===v?'on':''}" data-a="tab" data-v="${v}" ${U.tab===v?'aria-current="page"':''}>${ic}<span>${l}</span></button>`;
- return `<div class="in">${b('home',I.home,'홈')}${b('list',I.list,'내역')}<button class="plus" data-a="new" aria-label="입력하기">+</button>${b('asset',I.asset,'자산')}${b('card',I.card,'카드')}</div>`}
+ return `<div class="in">${b('home',I.home,'홈')}${b('list',I.list,'내역')}${b('card',I.card,'카드')}${b('asset',I.asset,'자산')}${b('set',I.gear,'설정')}</div><button class="fab" data-a="new" aria-label="입력하기">+</button>`}
 function render(){
  if(U.screen!=='app'){$('#app').innerHTML=lock();$('#nav').hidden=true;$('#sh').innerHTML='';U.sheet=null;document.body.style.overflow='';return}
  $('#app').innerHTML={home,list,card:wallet,set:settings,asset:assetsV}[U.tab]();$('#nav').hidden=false;$('#nav').innerHTML=nav();renderSheet()}
