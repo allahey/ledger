@@ -597,8 +597,20 @@ function goalSheet(){const g=U.g,mv=m=>m?`${Math.floor(m/12)}-${p2(m%12+1)}`:'',
 function nav(){const b=(v,ic,l)=>`<button class="${U.tab===v?'on':''}" data-a="tab" data-v="${v}" ${U.tab===v?'aria-current="page"':''}>${ic}<span>${l}</span></button>`;
  return `<div class="in">${b('home',I.home,'홈')}${b('list',I.list,'내역')}${b('card',I.card,'카드')}${b('asset',I.asset,'자산')}${b('set',I.gear,'설정')}</div><button class="fab" data-a="new" aria-label="입력하기">+</button>`}
 function render(){
- if(U.screen!=='app'){$('#app').innerHTML=lock();$('#nav').hidden=true;$('#sh').innerHTML='';U.sheet=null;document.body.style.overflow='';return}
- $('#app').innerHTML={home,list,card:wallet,set:settings,asset:assetsV}[U.tab]();$('#nav').hidden=false;$('#nav').innerHTML=nav();renderSheet()}
+ if(U.screen!=='app'){$('#app').innerHTML=lock();$('#nav').hidden=true;$('#sh').innerHTML='';U.sheet=null;document.body.style.overflow='';syncHist();return}
+ $('#app').innerHTML={home,list,card:wallet,set:settings,asset:assetsV}[U.tab]();$('#nav').hidden=false;$('#nav').innerHTML=nav();renderSheet();syncHist()}
+/* 뒤로 가기 버튼: 시트 → 카테고리/탭 → 홈 순서로 한 단계씩 돌아가고, 홈에서만 앱을 나가요 */
+let HN=0,HSKIP=0;
+const hdepth=()=>U.screen!=='app'?0:((U.catf||U.tab!=='home')?1:0)+(U.sheet?1:0);
+function syncHist(){const D=hdepth();
+ if(HN<D){while(HN<D){try{history.pushState({b:1},'')}catch(e){}HN++}}
+ else if(HN>D){const n=HN-D;HN=D;HSKIP++;try{history.go(-n)}catch(e){HSKIP--}}}
+window.addEventListener('popstate',()=>{
+ if(HSKIP>0){HSKIP--;return}
+ if(HN>0)HN--;
+ if(U.screen!=='app')return;
+ if(U.sheet){closeSheet();return}
+ if(U.catf||U.tab!=='home'){U.catf='';U.tab='home';render();scrollTo(0,0)}});
 let pend=false;
 function soft(){const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select')){pend=true;return}render()}
 document.addEventListener('focusout',()=>{if(!pend)return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select'))return;pend=false;render()},0)});
@@ -609,7 +621,8 @@ function patchDom(o,n){
  const oc=[...o.children],nc=[...n.children];if(oc.length!==nc.length)return false;
  for(let i=0;i<oc.length;i++)if(!patchDom(oc[i],nc[i]))return false;
  return true}
-function renderSheet(){const a=document.activeElement,id=a&&a.id,sh=$('#sh'),html=U.sheet==='tx'?txSheet():U.sheet==='card'?cardSheet():U.sheet==='asset'?assetSheet():U.sheet==='goal'?goalSheet():'';
+function renderSheet(){renderSheet0();syncHist()}
+function renderSheet0(){const a=document.activeElement,id=a&&a.id,sh=$('#sh'),html=U.sheet==='tx'?txSheet():U.sheet==='card'?cardSheet():U.sheet==='asset'?assetSheet():U.sheet==='goal'?goalSheet():'';
  document.body.style.overflow=U.sheet?'hidden':'';
  /* 이미 열려 있는 시트는 통째로 다시 그리지 않고 바뀐 부분만 바꿔요. 스크롤 위치와 한글 입력이 유지돼요 */
  if(U.sheet&&sh.firstElementChild&&sh.dataset.kind===U.sheet){const t=document.createElement('div');t.innerHTML=html;
