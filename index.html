@@ -80,7 +80,7 @@ input::placeholder{color:var(--mu)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
 .pan{background:var(--sf);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92dvh;overflow:auto;animation:up .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(48px);opacity:.5}}@keyframes fd{from{background:transparent}}
-.pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+input:focus::placeholder,textarea:focus::placeholder{color:transparent}.pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 14px}
 .st1{font-size:18px}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
@@ -456,16 +456,16 @@ function settings(){const sumL=S.cats.reduce((a,c)=>a+c.l,0),L=living();
  <h3 class="h">작성자</h3><section class="sec"><div class="seg">${WHO.map(u=>`<button class="${ME.who===u?'on':''}" data-a="setuser" data-v="${u}">${u}</button>`).join('')}</div>
  <p class="sub">이 기기에서 입력하는 사람이에요. 돈은 둘이 합쳐서 보고, 내역에는 누가 적었는지만 남아요.</p></section>
  <h3 class="h" id="bud">이번 달 예산</h3><section class="sec">
- <div class="f"><span class="fl">월 예산</span><input class="m" inputmode="numeric" data-s="budget" data-num value="${S.budget||''}" placeholder="0" aria-label="월 예산"></div>
+ <div class="f"><span class="fl">월 예산</span><input class="m" inputmode="numeric" data-s="budget" data-num value="${S.budget?S.budget.toLocaleString('ko-KR'):''}" placeholder="0" aria-label="월 예산"></div>
  <div class="row tot"><span>생활비 (예산 − 숨만 쉬어도 나가는 돈)</span><b class="am">${W(L)}</b></div></section>
  <h3 class="h">숨만 쉬어도 나가는 돈</h3><section class="sec">
- ${S.fx.map((x,i)=>`<div class="fxr"><div class="f"><input class="n" data-s="fx.${i}.n" value="${E(x.n)}" aria-label="항목 이름"><input class="m" inputmode="numeric" data-s="fx.${i}.a" data-num value="${x.a}" aria-label="${E(x.n)} 금액">${xb('fxdel',i,x.n)}</div>
- <div class="f"><span class="fl2">매달</span><input class="d" inputmode="numeric" data-s="fx.${i}.day" data-num value="${x.day}" aria-label="${E(x.n)} 결제일"><span class="fl2">일</span><select data-s="fx.${i}.pay" aria-label="${E(x.n)} 결제 카드">${cardOpts(x.pay)}</select></div>
+ ${S.fx.map((x,i)=>`<div class="fxr"><div class="f"><input class="n" data-s="fx.${i}.n" value="${E(x.n)}" aria-label="항목 이름"><input class="m" inputmode="numeric" data-s="fx.${i}.a" data-num value="${x.a?x.a.toLocaleString('ko-KR'):''}" aria-label="${E(x.n)} 금액">${xb('fxdel',i,x.n)}</div>
+ <div class="f"><span class="fl2">매달</span><input class="d" inputmode="numeric" data-s="fx.${i}.day" data-num data-int value="${x.day}" aria-label="${E(x.n)} 결제일"><span class="fl2">일</span><select data-s="fx.${i}.pay" aria-label="${E(x.n)} 결제 카드">${cardOpts(x.pay)}</select></div>
  </div>`).join('')}
  <div class="row"><button class="add" data-a="fxadd">+ 항목 추가</button><span class="sub" style="margin:0">합계 ${W(fixed())}</span></div>
  <p class="sub">카드를 연결하면 그 금액이 카드 실적과 카드값에 들어가요. 할부는 여기 말고 지출을 입력할 때 개월 수를 고르면 돼요.</p></section>
  <h3 class="h">지출 카테고리와 한도</h3><section class="sec">
- ${S.cats.map((c,i)=>`<div class="f"><input class="n" data-s="cats.${i}.n" value="${E(c.n)}" aria-label="카테고리 이름"><input class="m" inputmode="numeric" data-s="cats.${i}.l" data-num value="${c.l||''}" placeholder="한도 없음" aria-label="${E(c.n)} 한도">${xb('catdel',i,c.n)}</div>`).join('')}
+ ${S.cats.map((c,i)=>`<div class="f"><input class="n" data-s="cats.${i}.n" value="${E(c.n)}" aria-label="카테고리 이름"><input class="m" inputmode="numeric" data-s="cats.${i}.l" data-num value="${c.l?c.l.toLocaleString('ko-KR'):''}" placeholder="한도 없음" aria-label="${E(c.n)} 한도">${xb('catdel',i,c.n)}</div>`).join('')}
  <button class="add" data-a="catadd">+ 카테고리 추가</button><p class="sub">한도 합계 ${W(sumL)}${sumL>L?'. 생활비보다 크지만 그대로 써도 돼요.':''}</p></section>
  <h3 class="h">수입 카테고리</h3><section class="sec">
  ${S.icats.map((c,i)=>`<div class="f"><input class="n" data-s="icats.${i}" value="${E(c)}" aria-label="수입 카테고리 이름">${xb('icatdel',i,c)}</div>`).join('')}
@@ -507,15 +507,15 @@ function txSheet(){const d=U.d,out=d.type==='out';
  <label class="lb" for="date">날짜</label><input id="date" type="date" data-k="date" min="${iso(1)}" max="${iso(DIM)}" value="${d.date}">
  <button class="save" data-a="savetx">${d.id?'고친 내용 저장':'저장하기'}</button>
  ${d.id?`<button class="del" data-a="deltx">${U.delc?'한 번 더 누르면 삭제돼요':'이 내역 삭제'}</button>`:`<p class="sub c">${E(ME.who)} 이름으로 기록돼요</p>`}</div></div>`}
-function cardSheet(){const c=U.ce,v=k=>c[k]?c[k]:'';
+function cardSheet(){const c=U.ce,v=k=>c[k]?c[k]:'',vm=k=>c[k]?(+c[k]).toLocaleString('ko-KR'):'';
  return `<div class="sheet" data-a="bg"><div class="pan" role="dialog" aria-modal="true" aria-label="카드 편집"><div class="grab"></div>
  <div class="row"><b class="st1">${c.i<0?'카드 추가':'카드 편집'}</b><button class="lk" data-a="close">닫기</button></div>
  <label class="lb" for="ce-n">이름</label><input id="ce-n" data-k="ce.n" value="${E(c.n)}" placeholder="예) 카뱅 신한">
  <span class="lb">색</span><div class="sw6">${COL.map((x,i)=>`<button aria-label="색 ${i+1}" class="${c.c===x?'on':''}" style="background:${x}" data-a="col" data-i="${i}"></button>`).join('')}</div>
- <label class="lb" for="ce-pd">결제일</label><input id="ce-pd" inputmode="numeric" data-k="ce.pd" data-num value="${v('pd')}" placeholder="예) 14 (매달 14일)">
+ <label class="lb" for="ce-pd">결제일</label><input id="ce-pd" inputmode="numeric" data-k="ce.pd" data-num data-int value="${v('pd')}" placeholder="예) 14 (매달 14일)">
  <label class="lb" for="ce-b">혜택 메모</label><input id="ce-b" data-k="ce.ben" value="${E(c.ben)}" placeholder="예) 네이버페이 결제 10% 적립">
- <label class="lb" for="ce-g">이번 달 채울 실적 금액</label><input id="ce-g" inputmode="numeric" data-k="ce.goal" data-num value="${v('goal')}" placeholder="없으면 비워두세요">
- <span class="lb">결제 횟수 조건</span><div class="three"><input id="ce-c" inputmode="numeric" data-k="ce.cnt" data-num value="${v('cnt')}" placeholder="횟수" aria-label="횟수"><input id="ce-mi" inputmode="numeric" data-k="ce.min" data-num value="${v('min')}" placeholder="최소 금액" aria-label="최소 금액"><input id="ce-ma" inputmode="numeric" data-k="ce.max" data-num value="${v('max')}" placeholder="최대 금액" aria-label="최대 금액"></div>
+ <label class="lb" for="ce-g">이번 달 채울 실적 금액</label><input id="ce-g" inputmode="numeric" data-k="ce.goal" data-num value="${vm('goal')}" placeholder="없으면 비워두세요">
+ <span class="lb">결제 횟수 조건</span><div class="three"><input id="ce-c" inputmode="numeric" data-k="ce.cnt" data-num data-int value="${v('cnt')}" placeholder="횟수" aria-label="횟수"><input id="ce-mi" inputmode="numeric" data-k="ce.min" data-num value="${vm('min')}" placeholder="최소 금액" aria-label="최소 금액"><input id="ce-ma" inputmode="numeric" data-k="ce.max" data-num value="${vm('max')}" placeholder="최대 금액" aria-label="최대 금액"></div>
  <p class="hint">예) 10, 5000, 20000이면 5천~2만원 결제를 10번 채우는 조건이에요.</p>
  <label class="lb" for="ce-w">혜택 받는 곳</label><input id="ce-w" data-k="ce.where" value="${E(c.where)}" placeholder="쉼표로 구분, 예) 쿠팡, 쿠팡이츠">
  <p class="hint">카드 지갑에서 가게 이름을 검색하면 이 카드를 추천해요. 고정비는 설정에서 카드를 연결하면 실적에 들어가요.</p>
@@ -711,8 +711,9 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)ret
   else if(el.hasAttribute('data-num')){const d=el.value.replace(/\D/g,'').slice(0,13);tg[f]=+d||0;el.value=d?(+d).toLocaleString('ko-KR'):''}
   else tg[f]=el.value;
   if(o==='g'){const c=$('#gcalc');if(c)c.innerHTML=gcalc()}return}
- if(k.startsWith('ce.'))U.ce[k.slice(3)]=el.hasAttribute('data-num')?(+el.value.replace(/\D/g,'')||0):el.value});
-document.addEventListener('change',e=>{const el=e.target,k=el.dataset.s;if(!k)return;setS(k,el);saveCfg();pend=false;render()});
+ if(k.startsWith('ce.')){if(el.hasAttribute('data-num')){const d=el.value.replace(/\D/g,'').slice(0,13);U.ce[k.slice(3)]=+d||0;if(!el.hasAttribute('data-int'))el.value=d?(+d).toLocaleString('ko-KR'):''}else U.ce[k.slice(3)]=el.value}});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.s||!el.hasAttribute('data-num')||el.hasAttribute('data-int'))return;const d=el.value.replace(/\D/g,'').slice(0,13);el.value=d?(+d).toLocaleString('ko-KR'):''});
+document.addEventListener('change',e=>{const el=e.target,k=el.dataset.s;if(!k)return;setS(k,el);saveCfg();pend=true;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app select'))return;pend=false;render()},0)});
 document.addEventListener('keydown',e=>{
  if((U.screen==='pin'||U.screen==='setpin')&&!e.target.matches('input')){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');return}
  if(e.key==='Escape'&&U.sheet)closeSheet()});
