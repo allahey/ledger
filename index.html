@@ -537,7 +537,6 @@ function hint(){const d=U.d,a=+d.amt||0,o=[];
 function txSheet(){const d=U.d,out=d.type==='out';
  return `<div class="sheet" data-a="bg"><div class="pan" role="dialog" aria-modal="true" aria-label="입력하기"><div class="grab"></div>
  <div class="row"><b class="st1">${d.id?'내역 고치기':'빠르게 입력하기'}</b><div class="seg"><button class="${d.type==='out'?'on':''}" data-a="type" data-v="out">지출</button><button class="${d.type==='in'?'on':''}" data-a="type" data-v="in">수입</button><button class="${d.type==='sv'?'on':''}" data-a="type" data-v="sv">저축</button></div></div>
- ${out&&!d.id&&favs().length?`<span class="lb">자주 쓰는 것 <i class="lbi">한 번 누르면 바로 저장돼요</i></span><div class="fav">${favs().map((t,i)=>`<button class="fv" data-a="fav" data-v="${E(t.id)}"><b>${E(t.memo||t.cat)}</b><i>${W(t.amt)}${t.pay?' · '+E(t.pay):''}</i></button>`).join('')}</div>`:''}
  ${out?`<label class="lb" for="line">한 줄로 빠르게</label><input id="line" data-k="line" value="${E(d.line)}" placeholder="스타벅스 6500 카뱅" autocomplete="off">
  <p class="hint">${I.mic}키보드 마이크로 말해도 돼요. 아래 칸이 알아서 채워져요.</p>
  <span class="lb">어떤 카드로?</span><div class="cg">${S.cards.map((c,i)=>`<button class="cc ${d.pay===c.n?'on':''}" data-a="pay" data-i="${i}"><span class="sw" style="background:${isCol(c.c)}"></span><span><b>${E(c.n)}</b><i>${E(cardStat(c).short)}</i></span></button>`).join('')}</div>`:''}
@@ -670,11 +669,6 @@ function renderSheet0(){const a=document.activeElement,id=a&&a.id,sh=$('#sh'),ht
 let tt,TUNDO=null;function toast(m,undo){const e=$('#tt');e.textContent=m;TUNDO=undo||null;
  if(undo){const b=document.createElement('button');b.className='tun';b.textContent='되돌리기';b.dataset.a='undo';e.append(' ',b)}
  e.className='toast'+(undo?' ut':'');clearTimeout(tt);tt=setTimeout(()=>{e.className='';TUNDO=null},undo?5000:2200)}
-function favs(){const g=new Map(),from=CUR-2;
- TX.filter(t=>t.type==='out'&&!t.ins&&!t.sp&&t.m>=from&&t.amt>0).forEach(t=>{const k=[t.memo||t.cat,t.cat,t.pay,t.amt].join('|');const o=g.get(k)||{t,n:0,at:0};o.n++;if(t.at>o.at){o.at=t.at;o.t=t}g.set(k,o)});
- return [...g.values()].sort((a,b)=>b.n-a.n||b.at-a.at).slice(0,6).map(o=>o.t)}
-function quickAdd(t){const nt={id:nid(),by:ME.who,at:Date.now(),type:'out',sp:0,ins:0,amt:t.amt,cat:t.cat,memo:t.memo||'',pay:S.cards.some(c=>c.n===t.pay)?t.pay:'',as:'',day:TD,m:CUR};
- putTx(nt);U.last={pay:nt.pay,cat:nt.cat};closeSheet();toast(`${nt.memo||nt.cat} ${W(nt.amt)} 저장했어요`,()=>{delTx(nt.id);toast('되돌렸어요')})}
 function openTx(t){const lp=U.last?.pay||S.cards[0]?.n||'';
  U.d=t?{id:t.id,sp:t.sp,ins:t.ins,type:t.type,amt:String(t.amt),cat:t.cat,memo:t.memo||'',pay:t.pay||lp,date:iso(t.day),line:'',as:t.as||'',m:t.m,day:t.day}
   :{id:'',sp:0,ins:0,type:'out',amt:'',cat:U.last?.cat||S.cats[0]?.n||'',memo:'',pay:lp,date:iso(TD),line:'',as:''};
@@ -750,7 +744,6 @@ const ACT={
  sptog:()=>{U.d.sp=U.d.sp?0:1;renderSheet()},
  tobud:()=>{U.tab='set';render();document.getElementById('bud')?.scrollIntoView()},
  new:()=>openTx(),
- fav:(i,v)=>{const t=TX.find(x=>x.id===v);if(t)quickAdd(t)},
  undo:()=>{const f=TUNDO;TUNDO=null;$('#tt').className='';if(f)f()},edit:(i,v)=>{const t=TX.find(x=>x.id===v);if(t)openTx(t)},
  bg:()=>closeSheet(),close:()=>closeSheet(),
  type:(i,v)=>{if(U.d.type===v)return;U.d.type=v;U.d.cat=v==='out'?(U.last?.cat||S.cats[0]?.n||''):v==='sv'?'저축':(S.icats[0]||'');renderSheet()},
