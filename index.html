@@ -92,11 +92,11 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}.cat.tap{
 .fv b{display:block;font-size:14px;font-weight:600;white-space:nowrap}.fv i{display:block;font-style:normal;font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap}
 .mnav{display:flex;align-items:center;gap:4px}.mnav button{width:36px;height:36px;border-radius:50%;font-size:20px;color:var(--ink);display:grid;place-items:center}.mnav button:disabled{opacity:.25}.mnav b{min-width:0}
 .cr{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}.cr:first-of-type{border-top:0}.cr span{color:var(--mu)}.cr b{font-weight:600}
-.fxl{margin-top:10px}.fxr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}.fxr:first-child{border-top:0}
-.fxr .ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ln2,#C9D0DC);color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center}
-.fxr.pd .ck{background:var(--ac);border-color:var(--ac)}.fxr.late .ck{border-color:var(--ov)}
+.fxl{margin-top:10px}.fxc{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}.fxc:first-child{border-top:0}
+.fxc .ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ln2,#C9D0DC);color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center}
+.fxc.pd .ck{background:var(--ac);border-color:var(--ac)}.fxc.late .ck{border-color:var(--ov)}
 .fxn{flex:1;min-width:0}.fxn b{display:block;font-size:15px;font-weight:600}.fxn i{display:block;font-style:normal;font-size:12.5px;color:var(--mu);margin-top:2px}.fxn em{font-style:normal}
-.fxr.late .fxn em{color:var(--ov);font-weight:600}.fxr.pd .fxn b,.fxr.pd .fxa{color:var(--mu)}.fxr.pd .fxn b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mu) 60%,transparent)}
+.fxc.late .fxn em{color:var(--ov);font-weight:600}.fxc.pd .fxn b,.fxc.pd .fxa{color:var(--mu)}.fxc.pd .fxn b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mu) 60%,transparent)}
 .fxa{font-size:15px;font-weight:600;white-space:nowrap;color:var(--ink)}button.fxa{color:var(--ac)}
 .pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 14px}
@@ -417,7 +417,7 @@ function home(){
  ${L.length?`<p class="sub" style="margin:2px 0 8px">${W(dA)} 나갔어요 · <b style="color:var(--ink)">${W(F-dA)} 남음</b> (${done.length}/${L.length})</p><div class="bar thin"><i style="width:${pc(F?dA/F:0)}%"></i></div>
  <div class="fxl">${L.map(({x,i})=>{const pd=fxPaid(x),dd=Math.min(x.day,DIM),late=!pd&&dd<TD,est=x.v&&!(x.act&&x.act[CUR]!=null);
   const st=pd?(pd.auto?'자동이체로 나감':`${E(pd.by)} 체크`):late?`${TD-dd}일 지났어요`:dd===TD?'오늘':`D-${dd-TD}`;
-  return `<div class="fxr ${pd?'pd':''} ${late?'late':''}"><button class="ck" data-a="fxchk" data-i="${i}" role="checkbox" aria-checked="${pd?'true':'false'}" aria-label="${E(x.n)} 나갔음">${pd?'✓':''}</button>
+  return `<div class="fxc ${pd?'pd':''} ${late?'late':''}"><button class="ck" data-a="fxchk" data-i="${i}" role="checkbox" aria-checked="${pd?'true':'false'}" aria-label="${E(x.n)} 나갔음">${pd?'✓':''}</button>
   <span class="fxn"><b>${E(x.n)}</b><i>${dd}일${x.auto?' · 자동이체':''} · <em>${st}</em></i></span>
   ${x.v?`<button class="fxa" data-a="fxact" data-i="${i}">${est?'약 ':''}${W(fxAmt(x))}</button>`:`<span class="fxa">${W(fxAmt(x))}</span>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin:0">보험, 구독, 관리비처럼 매달 나가는 돈을 적어두세요.</p>'}</section>`})()}
  <section class="sec"><div class="row"><span class="t">이번 달 계획</span><button class="lk" data-a="tobud">예산 바꾸기 ›</button></div>
