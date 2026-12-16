@@ -92,6 +92,12 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}.cat.tap{
 .fv b{display:block;font-size:14px;font-weight:600;white-space:nowrap}.fv i{display:block;font-style:normal;font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap}
 .mnav{display:flex;align-items:center;gap:4px}.mnav button{width:36px;height:36px;border-radius:50%;font-size:20px;color:var(--ink);display:grid;place-items:center}.mnav button:disabled{opacity:.25}.mnav b{min-width:0}
 .cr{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}.cr:first-of-type{border-top:0}.cr span{color:var(--mu)}.cr b{font-weight:600}
+.fxl{margin-top:10px}.fxr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}.fxr:first-child{border-top:0}
+.fxr .ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ln2,#C9D0DC);color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center}
+.fxr.pd .ck{background:var(--ac);border-color:var(--ac)}.fxr.late .ck{border-color:var(--ov)}
+.fxn{flex:1;min-width:0}.fxn b{display:block;font-size:15px;font-weight:600}.fxn i{display:block;font-style:normal;font-size:12.5px;color:var(--mu);margin-top:2px}.fxn em{font-style:normal}
+.fxr.late .fxn em{color:var(--ov);font-weight:600}.fxr.pd .fxn b,.fxr.pd .fxa{color:var(--mu)}.fxr.pd .fxn b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mu) 60%,transparent)}
+.fxa{font-size:15px;font-weight:600;white-space:nowrap;color:var(--ink)}button.fxa{color:var(--ac)}
 .pan{overflow-x:hidden}.pan input,.pan select{min-width:0;max-width:100%}.pan input[type=date]{width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 14px}
 .st1{font-size:18px}
@@ -206,7 +212,7 @@ function normalize(d){const D=DEF();try{d=JSON.parse(JSON.stringify(d||{}))}catc
  let cards=arr(d.cards,x=>x&&typeof x.n==='string'&&x.n).map(c=>({id:String(c.id||nid()),n:c.n,c:isCol(c.c),ben:String(c.ben||''),goal:+c.goal||0,cnt:+c.cnt||0,min:+c.min||0,max:+c.max||0,where:String(c.where||''),pd:Math.min(31,Math.max(0,+c.pd||0)),cash:c.cash?1:0}));
  if(!cards.some(c=>c.cash))cards=cards.concat(D.cards);
  return {v:3,budget:Math.max(0,+d.budget||0),
-  fx:arr(d.fx,x=>x&&typeof x.n==='string').map(x=>({n:x.n,a:Math.max(0,+x.a||0),day:Math.min(31,Math.max(1,+x.day||1)),pay:String(x.pay||''),end:Math.max(0,+x.end||0),v:x.v?1:0,act:Object.fromEntries(Object.entries(x.act&&typeof x.act==='object'?x.act:{}).filter(([k,a])=>/^\d+$/.test(k)&&isFinite(+a)).map(([k,a])=>[k,Math.max(0,+a)]))})),
+  fx:arr(d.fx,x=>x&&typeof x.n==='string').map(x=>({n:x.n,a:Math.max(0,+x.a||0),day:Math.min(31,Math.max(1,+x.day||1)),pay:String(x.pay||''),end:Math.max(0,+x.end||0),v:x.v?1:0,auto:x.auto?1:0,paid:Object.fromEntries(Object.entries(x.paid&&typeof x.paid==='object'?x.paid:{}).filter(([k])=>/^\d+$/.test(k)).map(([k,o])=>[k,o&&typeof o==='object'?{by:String(o.by||''),at:+o.at||0}:0])),act:Object.fromEntries(Object.entries(x.act&&typeof x.act==='object'?x.act:{}).filter(([k,a])=>/^\d+$/.test(k)&&isFinite(+a)).map(([k,a])=>[k,Math.max(0,+a)]))})),
   hist:Object.fromEntries(Object.entries(d.hist&&typeof d.hist==='object'?d.hist:{}).filter(([k,v])=>/^\d+$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,{b:+v.b||0,f:+v.f||0}])),
   cats:cats.length?cats:D.cats,icats:icats.length?icats:D.icats,cards,
   assets:arr(d.assets,x=>x&&typeof x.n==='string').map(x=>({id:String(x.id||nid()),n:x.n,t:AT.some(a=>a[0]===x.t)?x.t:'기타',a:Math.max(0,+x.a||0),h:x.h?1:0})),
@@ -293,6 +299,7 @@ const sum=a=>a.reduce((x,t)=>x+t.amt,0);
 const mine=()=>TX.filter(t=>t.m===CUR);
 const outs=()=>mine().filter(t=>t.type==='out'),ins=()=>mine().filter(t=>t.type==='in');
 const actFx=(m=CUR)=>S.fx.filter(x=>!x.end||x.end>=m);
+const fxPaid=x=>{const p=x.paid&&x.paid[CUR];if(p===0)return null;if(p)return p;return x.auto&&Math.min(x.day,DIM)<=TD?{auto:1}:null};
 const fxAmt=(x,m=CUR)=>x.v&&x.act&&x.act[m]!=null?x.act[m]:x.a;
 const fixed=()=>actFx().reduce((a,x)=>a+fxAmt(x),0),living=()=>S.budget-fixed();
 const svAmt=(m=CUR)=>TX.filter(t=>t.type==='sv'&&t.m===m).reduce((a,t)=>a+t.amt,0);
@@ -404,10 +411,15 @@ function home(){
  ${shown.length?shown.map(({c,s})=>{const q=c.l?s/c.l:s/mx,rm=c.l-s;return `<div class="cat tap" data-a="catview" data-v="${E(c.n)}" role="button" tabindex="0" aria-label="${E(c.n)} 내역 보기"><div class="row"><b style="font-weight:600">${E(c.n)}<span class="chev">›</span></b><span class="am" style="font-weight:600">${W(s)}</span></div><div class="bar thin"><i class="${c.l?(q>=1?'o':q>=.8?'w':''):'g'}" style="width:${pc(q)}%"></i></div>${c.l?`<p class="sub ${rm<0?'neg':''}" style="margin-top:4px">${rm<0?`한도 ${W(c.l)}에서 ${W(-rm)} 초과`:`한도 ${W(c.l)} 중 ${W(rm)} 남음`}</p>`:''}</div>`}).join(''):'<p class="sub">아직 쓴 돈이 없어요.</p>'}
  ${spx?`<p class="sub" style="margin-top:12px">특별 지출 ${W(spx)} (생활비에서 뺐어요)</p>`:''}</section>
  ${il.length?`<section class="sec"><div class="row"><span class="t">할부</span><span class="sub" style="margin:0">이번 달 ${il.length}건, 월 ${W(ilA)}</span></div>${il.map(({t,k,left,a})=>`<div class="cat"><div class="row"><b style="font-weight:600">${E(t.memo||t.cat)}</b><span class="am">월 ${W(a)}</span></div><p class="sub" style="margin-top:2px">${k}/${t.ins}회차, ${E(t.pay)}${left?`, ${left}달 남았어요 (${mm(CUR+left)}에 끝나요)`:', 이번 달이 마지막이에요'}</p>${left<=2?`<p class="rw pos" style="font-weight:600;margin-top:4px">${mm(CUR+left+1)}부터 월 ${W(part(t,CUR+left))} 여유가 생겨요</p>`:''}</div>`).join('')}<p class="sub" style="margin-top:12px">할부는 매달 나눠서 생활비와 카테고리에 들어가요.</p></section>`:''}
- <section class="sec"><div class="row"><span class="t">숨만 쉬어도 나가는 돈</span>${af.length?`<button class="lk" data-a="fxopen">${U.open?'접기':'펼치기'} ›</button>`:'<button class="lk" data-a="tobud">추가하기 ›</button>'}</div>
+ ${(()=>{const L=S.fx.map((x,i)=>({x,i})).filter(o=>!o.x.end||o.x.end>=CUR).sort((p,q)=>p.x.day-q.x.day),done=L.filter(o=>fxPaid(o.x)),dA=done.reduce((t,o)=>t+fxAmt(o.x),0);
+ return `<section class="sec"><div class="row"><span class="t">숨만 쉬어도 나가는 돈</span>${L.length?`<button class="lk" data-a="tobud">고치기 ›</button>`:'<button class="lk" data-a="tobud">추가하기 ›</button>'}</div>
  <div class="num">${W(F)}</div>
- ${U.open?af.map(x=>`<div class="row sm"><span>${E(x.n)}, 매달 ${x.day}일${x.pay?`, ${E(x.pay)}`:''}</span><span>${W(fxAmt(x))}</span></div>`).join(''):`<p class="sub" style="margin:0">${af.length?af.map(x=>`${E(x.n)} ${W(fxAmt(x))}`).join(', '):'보험, 구독, 관리비처럼 매달 나가는 돈을 적어두세요.'}</p>`}
- ${S.fx.map((x,i)=>x.v&&(!x.end||x.end>=CUR)?`<div class="fxv"><span><b>${E(x.n)}</b><i>${x.act&&x.act[CUR]!=null?`이번 달 실제 ${W(x.act[CUR])} (예상 ${W(x.a)})`:`예상 ${W(x.a)}, 실제 금액을 아직 안 넣었어요`}</i></span><button class="lk" data-a="fxact" data-i="${i}">${x.act&&x.act[CUR]!=null?'고치기':'실제 금액 입력'} ›</button></div>`:'').join('')}</section>
+ ${L.length?`<p class="sub" style="margin:2px 0 8px">${W(dA)} 나갔어요 · <b style="color:var(--ink)">${W(F-dA)} 남음</b> (${done.length}/${L.length})</p><div class="bar thin"><i style="width:${pc(F?dA/F:0)}%"></i></div>
+ <div class="fxl">${L.map(({x,i})=>{const pd=fxPaid(x),dd=Math.min(x.day,DIM),late=!pd&&dd<TD,est=x.v&&!(x.act&&x.act[CUR]!=null);
+  const st=pd?(pd.auto?'자동이체로 나감':`${E(pd.by)} 체크`):late?`${TD-dd}일 지났어요`:dd===TD?'오늘':`D-${dd-TD}`;
+  return `<div class="fxr ${pd?'pd':''} ${late?'late':''}"><button class="ck" data-a="fxchk" data-i="${i}" role="checkbox" aria-checked="${pd?'true':'false'}" aria-label="${E(x.n)} 나갔음">${pd?'✓':''}</button>
+  <span class="fxn"><b>${E(x.n)}</b><i>${dd}일${x.auto?' · 자동이체':''} · <em>${st}</em></i></span>
+  ${x.v?`<button class="fxa" data-a="fxact" data-i="${i}">${est?'약 ':''}${W(fxAmt(x))}</button>`:`<span class="fxa">${W(fxAmt(x))}</span>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin:0">보험, 구독, 관리비처럼 매달 나가는 돈을 적어두세요.</p>'}</section>`})()}
  <section class="sec"><div class="row"><span class="t">이번 달 계획</span><button class="lk" data-a="tobud">예산 바꾸기 ›</button></div>
  <div class="row sm" style="margin-top:6px"><span>예산</span><span>${W(S.budget)}</span></div>
  <div class="row sm"><span>− 숨만 쉬어도 나가는 돈</span><span>${W(F)}</span></div>
@@ -499,6 +511,7 @@ function settings(){const sumL=S.cats.reduce((a,c)=>a+c.l,0),L=living();
  ${S.fx.map((x,i)=>`<div class="fxr"><div class="f"><input class="n" data-s="fx.${i}.n" value="${E(x.n)}" aria-label="항목 이름"><input class="m" inputmode="numeric" data-s="fx.${i}.a" data-num value="${x.a?x.a.toLocaleString('ko-KR'):''}" aria-label="${E(x.n)} 금액">${xb('fxdel',i,x.n)}</div>
  <div class="f"><span class="fl2">매달</span><input class="d" inputmode="numeric" data-s="fx.${i}.day" data-num data-int value="${x.day}" aria-label="${E(x.n)} 결제일"><span class="fl2">일</span><select data-s="fx.${i}.pay" aria-label="${E(x.n)} 결제 카드">${cardOpts(x.pay)}</select></div>
  <button class="vt ${x.v?'on':''}" data-a="fxvar" data-i="${i}" role="switch" aria-checked="${x.v?'true':'false'}"><span>매달 금액이 달라요 (공과금처럼)</span><span class="sw2"></span></button>
+ <button class="vt ${x.auto?'on':''}" data-a="fxauto" data-i="${i}" role="switch" aria-checked="${x.auto?'true':'false'}"><span>자동이체 (결제일이 지나면 저절로 체크)</span><span class="sw2"></span></button>
  </div>`).join('')}
  <div class="row"><button class="add" data-a="fxadd">+ 항목 추가</button><span class="sub" style="margin:0">합계 ${W(fixed())}</span></div>
  <p class="sub">카드를 연결하면 그 금액이 카드 실적과 카드값에 들어가요. 할부는 여기 말고 지출을 입력할 때 개월 수를 고르면 돼요.</p></section>
@@ -554,7 +567,7 @@ function fxSheet(){const x=S.fx[U.fa.i]||{n:'',a:0},has=x.act&&x.act[CUR]!=null;
  <div class="row"><b class="st1">${E(x.n)} ${MO+1}월 금액</b><button class="lk" data-a="close">닫기</button></div>
  <p class="hint">예상 금액은 ${W(x.a)}이에요. 고지서가 오면 실제 금액을 넣어 주세요. 이번 달 계산이 바뀌고, 다음 달에는 다시 예상 금액으로 시작해요.</p>
  <label class="lb" for="fa">실제 금액</label><input id="fa" class="amt" inputmode="numeric" data-k="fa.amt" data-num value="${U.fa.amt?(+U.fa.amt).toLocaleString('ko-KR'):''}" placeholder="0" autocomplete="off">
- <button class="save" data-a="fxsave">저장하기</button>
+ <button class="save" data-a="fxsave">${U.fa.chk?'금액 넣고 나감 체크':'저장하기'}</button>
  ${has?`<button class="del" data-a="fxclear">예상 금액으로 되돌리기</button>`:''}</div></div>`}
 function cardSheet(){const c=U.ce,v=k=>c[k]?c[k]:'',vm=k=>c[k]?(+c[k]).toLocaleString('ko-KR'):'';
  return `<div class="sheet" data-a="bg"><div class="pan" role="dialog" aria-modal="true" aria-label="카드 편집"><div class="grab"></div>
@@ -734,9 +747,14 @@ const ACT={
  chpin:()=>{U.chg=true;U.pin='';U.pin1='';U.perr='';U.screen='setpin';render()},
  lock:()=>{ME.ph='';saveMe();U.pin='';U.perr='';U.screen=S.pin?'pin':'setpin';render()},
  fxopen:()=>{U.open=!U.open;render()},
+ fxauto:i=>{const x=S.fx[i];if(!x)return;x.auto=x.auto?0:1;saveCfg();render()},
+ fxchk:i=>{const x=S.fx[i];if(!x)return;x.paid=x.paid||{};
+  if(fxPaid(x)){x.paid[CUR]=0;saveCfg();render();toast(`${x.n} 체크를 풀었어요`);return}
+  if(x.v&&!(x.act&&x.act[CUR]!=null)){U.fa={i,amt:'',chk:1};U.sheet='fxact';U.delc=0;renderSheet();return}
+  x.paid[CUR]={by:ME.who,at:Date.now()};saveCfg();render();toast(`${x.n} 나갔어요`)},
  fxvar:i=>{const x=S.fx[i];if(!x)return;x.v=x.v?0:1;saveCfg();render()},
- fxact:i=>{const x=S.fx[i];if(!x)return;U.fa={i,amt:String(x.act&&x.act[CUR]!=null?x.act[CUR]:'')};U.sheet='fxact';U.delc=0;renderSheet()},
- fxsave:()=>{const x=S.fx[U.fa.i],a=+U.fa.amt;if(!x)return;if(!U.fa.amt){toast('금액을 입력해 주세요');return}x.act=x.act||{};x.act[CUR]=a;saveCfg();closeSheet();toast('이번 달 금액을 저장했어요')},
+ fxact:i=>{const x=S.fx[i];if(!x)return;U.fa={i,chk:0,amt:String(x.act&&x.act[CUR]!=null?x.act[CUR]:'')};U.sheet='fxact';U.delc=0;renderSheet()},
+ fxsave:()=>{const x=S.fx[U.fa.i],a=+U.fa.amt;if(!x)return;if(!U.fa.amt){toast('금액을 입력해 주세요');return}x.act=x.act||{};x.act[CUR]=a;const ck=U.fa.chk;if(ck){x.paid=x.paid||{};x.paid[CUR]={by:ME.who,at:Date.now()}}saveCfg();closeSheet();toast(ck?`${x.n} ${W(a)} 나갔어요`:'이번 달 금액을 저장했어요')},
  fxclear:()=>{const x=S.fx[U.fa.i];if(x&&x.act)delete x.act[CUR];saveCfg();closeSheet();toast('예상 금액으로 되돌렸어요')},
  assetpick:(i,v)=>{U.d.as=U.d.as===v?'':v;renderSheet()},
  allcat:()=>{U.allcat=!U.allcat;render()},
